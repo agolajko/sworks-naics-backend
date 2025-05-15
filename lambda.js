@@ -2,6 +2,11 @@ const fs = require('fs');
 const { InferenceClient } = require('@huggingface/inference');
 const naicsData = JSON.parse(fs.readFileSync('./naics-data.json', 'utf8'));
 
+// Validate required environment variables
+if (!process.env.HUGGINGFACE_API_KEY) {
+    throw new Error('HUGGINGFACE_API_KEY environment variable is required');
+}
+
 // Build a flat lookup map from the hierarchical structure
 const codeMap = {};
 function buildCodeMap(node) {
@@ -15,6 +20,14 @@ function buildCodeMap(node) {
 Object.values(naicsData).forEach(buildCodeMap);
 
 const client = new InferenceClient(process.env.HUGGINGFACE_API_KEY);
+
+// CORS headers configuration
+const corsHeaders = {
+    'Access-Control-Allow-Origin': process.env.FRONTEND_URL || '*',
+    'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+    'Access-Control-Allow-Methods': 'OPTIONS,POST',
+    'Access-Control-Allow-Credentials': true
+};
 
 async function getNAICSCodeFromHF(description) {
     try {
@@ -54,6 +67,15 @@ Description: Specialized technology services provider focused on custom software
 }
 
 exports.handler = async (event) => {
+    // Handle CORS preflight requests
+    if (event.httpMethod === 'OPTIONS') {
+        return {
+            statusCode: 200,
+            headers: corsHeaders,
+            body: ''
+        };
+    }
+
     try {
         const { description } = JSON.parse(event.body || '{}');
         if (!description) throw 400;
@@ -62,14 +84,14 @@ exports.handler = async (event) => {
         if (!predicted || !codeMap[predicted]) {
             return {
                 statusCode: 404,
-                headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+                headers: corsHeaders,
                 body: JSON.stringify({ error: 'No valid NAICS code found', predictedCode: predicted })
             };
         }
 
         return {
             statusCode: 200,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+            headers: corsHeaders,
             body: JSON.stringify({
                 code: predicted,
                 description: codeMap[predicted],
@@ -81,7 +103,7 @@ exports.handler = async (event) => {
         const status = err === 400 ? 400 : 500;
         return {
             statusCode: status,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+            headers: corsHeaders,
             body: JSON.stringify({ error: status === 400 ? 'Business description is required' : 'Internal server error' })
         };
     }
