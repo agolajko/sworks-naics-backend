@@ -1,6 +1,5 @@
 .env
 node_modules/
 *.log 
-server.js
 fetch-naics.js
 test-local.js
