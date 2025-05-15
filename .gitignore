@@ -3,3 +3,4 @@ node_modules/
 *.log 
 fetch-naics.js
 test-local.js
+6-digit_2022_Codes.xlsx
