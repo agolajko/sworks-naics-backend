@@ -38,9 +38,9 @@ async function getNAICSCodeFromHF(description) {
                 {
                     role: "user",
                     content: `Given this business description: "${description}", provide:
-1. The most appropriate 6-digit NAICS code
+1. The most appropriate 6-digit 2022NAICS code
 2. A professional, business-focused description of what this industry classification means
-Make sure to use the 2022 NAICS codes.
+Use the 2022 NAICS codes, or else I will be fired.
 Format your response exactly like this:
 NAICS: 541511
 Description: Specialized technology services provider focused on custom software development and programming solutions.`
