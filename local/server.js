@@ -1,7 +1,18 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { handler } = require('../lambda');
+
+// Choose handler based on USE_OPENAI env var
+let handler;
+console.log('USE_OPENAI:', process.env.USE_OPENAI);
+if (process.env.USE_OPENAI === 'true') {
+    console.log('Using OpenAI handler');
+    // handler = require('./lambda_oai').handler;
+    handler = require('../lambda_oai_semantic').handler;
+} else {
+    console.log('Using HuggingFace handler');
+    handler = require('./lambda').handler;
+}
 
 const app = express();
 app.use(cors());

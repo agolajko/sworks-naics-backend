@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { InferenceClient } = require('@huggingface/inference');
-const naicsData = JSON.parse(fs.readFileSync('./naics-data.json', 'utf8'));
+const naicsData = JSON.parse(fs.readFileSync('../naics-data.json', 'utf8'));
 
 // Validate required environment variables
 if (!process.env.HUGGINGFACE_API_KEY) {
@@ -38,7 +38,7 @@ async function getNAICSCodeFromHF(description) {
                 {
                     role: "user",
                     content: `Given this business description: "${description}", provide:
-1. The most appropriate 6-digit 2022NAICS code
+1. The most appropriate 6-digit 2022 NAICS code
 2. A professional, business-focused description of what this industry classification means
 Use the 2022 NAICS codes, or else I will be fired.
 Format your response exactly like this:
